@@ -5,7 +5,8 @@ from pathlib import Path
 
 from datasets import load_dataset
 from peft import LoraConfig
-from trl import SFTConfig, SFTTrainer
+from transformers import TrainingArguments
+from trl import SFTTrainer
 
 from utils import get_compute_dtype, load_config, load_model_and_tokenizer, save_json
 from plot_loss import plot_training_curves, detect_overfitting, extract_loss_series
@@ -60,7 +61,7 @@ def main():
     compute_dtype = get_compute_dtype()
     use_bf16 = compute_dtype.name == "bfloat16" if hasattr(compute_dtype, "name") else str(compute_dtype).endswith("bfloat16")
 
-    sft_kwargs = dict(
+    training_args = TrainingArguments(
         output_dir=tr_cfg["output_dir"],
         num_train_epochs=tr_cfg["num_train_epochs"],
         per_device_train_batch_size=tr_cfg["per_device_train_batch_size"],
@@ -68,7 +69,7 @@ def main():
         gradient_accumulation_steps=tr_cfg["gradient_accumulation_steps"],
         learning_rate=float(tr_cfg["learning_rate"]),
         weight_decay=tr_cfg["weight_decay"],
-        warmup_ratio=tr_cfg["warmup_ratio"],
+        warmup_steps=tr_cfg.get("warmup_steps", 10),
         lr_scheduler_type=tr_cfg["lr_scheduler_type"],
         optim=tr_cfg["optim"],
         fp16=not use_bf16,
@@ -81,18 +82,6 @@ def main():
         report_to=tr_cfg["report_to"],
     )
 
-    # Compatibility across TRL versions (max_length vs max_seq_length)
-    sig_params = inspect.signature(SFTConfig.__init__).parameters
-    if "max_length" in sig_params:
-        sft_kwargs["max_length"] = cfg["model"]["max_seq_length"]
-    elif "max_seq_length" in sig_params:
-        sft_kwargs["max_seq_length"] = cfg["model"]["max_seq_length"]
-
-    if "dataset_text_field" in sig_params:
-        sft_kwargs["dataset_text_field"] = "text"
-
-    training_args = SFTConfig(**sft_kwargs)
-
     trainer_kwargs = dict(
         model=model,
         args=training_args,
@@ -101,6 +90,10 @@ def main():
         peft_config=peft_config,
     )
     trainer_params = inspect.signature(SFTTrainer.__init__).parameters
+    if "max_seq_length" in trainer_params:
+        trainer_kwargs["max_seq_length"] = cfg["model"]["max_seq_length"]
+    if "dataset_text_field" in trainer_params:
+        trainer_kwargs["dataset_text_field"] = "text"
     if "processing_class" in trainer_params:
         trainer_kwargs["processing_class"] = tokenizer
     else:
