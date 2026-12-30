@@ -1,0 +1,27 @@
+[
+  {
+    "id": "market_reaction_rates",
+    "category": "macro_movement",
+    "prompt": "If inflation comes in higher than expected and the central bank signals rates will stay higher for longer, how do growth stocks typically react and why?"
+  },
+  {
+    "id": "earnings_beat_drop",
+    "category": "earnings_analysis",
+    "prompt": "A company beats its quarterly revenue and EPS estimates, yet its stock drops 7% the next morning. As my mentor, walk me through the most likely reasons."
+  },
+  {
+    "id": "mini_case_apple",
+    "category": "market_forecast_reasoning",
+    "prompt": "Analyze this hypothetical weekly news summary for a large tech stock:\n- Positive: Services revenue grew 14% YoY; buyback program expanded.\n- Negative: China smartphone shipments slipped 6% YoY; DOJ opened a regulatory inquiry.\nGive positive developments, potential concerns, and a reasoned outlook."
+  },
+  {
+    "id": "data_volatility_vs_risk",
+    "category": "concept_explanation",
+    "prompt": "Explain the difference between volatility, drawdown, and risk using a simple numerical example."
+  },
+  {
+    "id": "headline_sentiment",
+    "category": "sentiment",
+    "prompt": "What is the likely market sentiment of this headline and what data should I check next: 'Chipmaker cuts Q3 margin guidance citing slower data-center orders, maintains full-year dividend'?"
+  }
+]

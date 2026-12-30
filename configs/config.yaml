@@ -1,0 +1,82 @@
+# Central configuration for Qwen Finance & Markets Mentor QLoRA fine-tuning
+
+model:
+  # Fast on Colab free T4 (15 GB VRAM). Upgrade to "Qwen/Qwen2.5-3B-Instruct" once pipeline works.
+  model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  max_seq_length: 1024
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+
+mentor:
+  system_prompt: >-
+    You are an experienced Finance and Markets Mentor.
+    Help the student understand financial concepts, data, and market movements clearly.
+    When analyzing a stock, headline, or macro event:
+    (1) highlight key positive catalysts,
+    (2) highlight key risks and uncertainties,
+    (3) explain the reasoning connecting data/news to price movement,
+    (4) keep the explanation educational, structured, and clear.
+    Always remind the user that market analysis is educational and not financial advice.
+
+data:
+  # Dataset 1: Market movement analysis (Dow 30 news + financials -> weekly movement reasoning)
+  forecaster_dataset: "FinGPT/fingpt-forecaster-dow30-202305-202405"
+  forecaster_max_samples: 400
+
+  # Dataset 2: Broad finance QA, sentiment, and reasoning
+  instruct_dataset: "sujet-ai/Sujet-Finance-Instruct-177k"
+  instruct_max_samples: 400
+  # Filter to educational/analytical tasks (leave empty [] to allow all)
+  instruct_task_types:
+    - "QA"
+    - "QA with Context"
+    - "Yes/No Question"
+    - "Sentiment Analysis"
+
+  eval_split_ratio: 0.1
+  seed: 42
+  processed_dir: "data/processed"
+  prompts_file: "data/mentor_prompts.json"
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  output_dir: "outputs/qwen-finance-mentor-checkpoints"
+  adapter_dir: "outputs/qwen-finance-mentor-adapter"
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  optim: "paged_adamw_8bit"
+  logging_steps: 10
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  save_total_limit: 2
+  report_to: "none"
+
+generation:
+  max_new_tokens: 384
+  temperature: 0.3
+  top_p: 0.9
+
+outputs:
+  baseline_file: "outputs/baseline_responses.json"
+  comparison_file: "outputs/before_after_comparison.json"

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Training outputs & large generated artifacts
+outputs/
+data/processed/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Secrets / environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
