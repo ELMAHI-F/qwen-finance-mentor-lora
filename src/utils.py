@@ -16,10 +16,10 @@ def load_config(config_path: str = "configs/config.yaml") -> Dict:
 
 
 def get_compute_dtype():
-    """Use bf16 if supported (A100/L4), otherwise fp16 (Colab free T4)."""
+    """Use native bf16 only on Ampere+ GPUs (compute capability >= 8.0); otherwise fp16 (e.g., Colab T4)."""
     import torch
 
-    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+    if torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8:
         return torch.bfloat16
     return torch.float16
 
